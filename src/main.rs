@@ -3,7 +3,7 @@ use actix_web::{
     web::{self, Data},
 };
 use dotenvy::dotenv;
-use sqlx::{Pool, Postgres, postgres::PgPoolOptions};
+use sqlx::{PgPool, postgres::PgPoolOptions};
 use std::env;
 
 mod models;
@@ -11,7 +11,7 @@ mod services;
 use services::{create_todo, delete_todo, fetch_todo, fetch_todos, update_todo};
 
 pub struct AppState {
-    db: Pool<Postgres>,
+    db: PgPool,
 }
 
 #[actix_web::main]
