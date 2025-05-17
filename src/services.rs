@@ -1,6 +1,6 @@
 use crate::{AppState, models::Todo};
 use actix_web::{
-    HttpResponse, Responder, delete, get, patch, post,
+    Error, HttpResponse, delete, error, get, patch, post,
     web::{Data, Json, Path},
 };
 use serde::Deserialize;
@@ -11,8 +11,8 @@ struct CreateTodoBody {
 }
 
 #[get("/todos")]
-pub async fn fetch_todos(state: Data<AppState>) -> impl Responder {
-    match sqlx::query_as!(
+pub async fn fetch_todos(state: Data<AppState>) -> Result<Json<Vec<Todo>>, Error> {
+    let todos = sqlx::query_as!(
         Todo,
         "
         SELECT id, note
@@ -22,17 +22,16 @@ pub async fn fetch_todos(state: Data<AppState>) -> impl Responder {
     )
     .fetch_all(&state.db)
     .await
-    {
-        Ok(todos) => HttpResponse::Ok().json(todos),
-        Err(_) => HttpResponse::NotFound().json("No todos found"),
-    }
+    .map_err(|e| error::ErrorBadRequest(e.to_string()))?;
+
+    Ok(Json(todos))
 }
 
 #[get("/todos/{id}")]
-pub async fn fetch_todo(state: Data<AppState>, path: Path<i32>) -> impl Responder {
+pub async fn fetch_todo(state: Data<AppState>, path: Path<i32>) -> Result<Json<Todo>, Error> {
     let id = path.into_inner();
 
-    match sqlx::query_as!(
+    let todo = sqlx::query_as!(
         Todo,
         "
         SELECT id, note
@@ -43,15 +42,17 @@ pub async fn fetch_todo(state: Data<AppState>, path: Path<i32>) -> impl Responde
     )
     .fetch_one(&state.db)
     .await
-    {
-        Ok(todo) => HttpResponse::Ok().json(todo),
-        Err(_) => HttpResponse::NotFound().json("Todo not found"),
-    }
+    .map_err(|e| error::ErrorBadRequest(e.to_string()))?;
+
+    Ok(Json(todo))
 }
 
 #[post("/todos")]
-pub async fn create_todo(state: Data<AppState>, body: Json<CreateTodoBody>) -> impl Responder {
-    match sqlx::query_as!(
+pub async fn create_todo(
+    state: Data<AppState>,
+    body: Json<CreateTodoBody>,
+) -> Result<Json<Todo>, Error> {
+    let todo = sqlx::query_as!(
         Todo,
         "
         INSERT INTO todos (note)
@@ -62,17 +63,16 @@ pub async fn create_todo(state: Data<AppState>, body: Json<CreateTodoBody>) -> i
     )
     .fetch_one(&state.db)
     .await
-    {
-        Ok(todo) => HttpResponse::Created().json(todo),
-        Err(_) => HttpResponse::InternalServerError().json("Failed to create todo"),
-    }
+    .map_err(|e| error::ErrorBadRequest(e.to_string()))?;
+
+    Ok(Json(todo))
 }
 
 #[delete("/todos/{id}")]
-pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> impl Responder {
+pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> Result<HttpResponse, Error> {
     let id = path.into_inner();
 
-    match sqlx::query!(
+    sqlx::query!(
         "
         DELETE FROM todos
         WHERE id = $1
@@ -81,10 +81,9 @@ pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> impl Respond
     )
     .execute(&state.db)
     .await
-    {
-        Ok(_) => HttpResponse::NoContent().finish(),
-        Err(_) => HttpResponse::NotFound().json("Todo not found"),
-    }
+    .map_err(|e| error::ErrorBadRequest(e.to_string()))?;
+
+    Ok(HttpResponse::NoContent().finish())
 }
 
 #[patch("/todos/{id}")]
@@ -92,10 +91,10 @@ pub async fn update_todo(
     state: Data<AppState>,
     path: Path<i32>,
     body: Json<CreateTodoBody>,
-) -> impl Responder {
+) -> Result<Json<Todo>, Error> {
     let id = path.into_inner();
 
-    match sqlx::query_as!(
+    let todo = sqlx::query_as!(
         Todo,
         "
         UPDATE todos
@@ -108,8 +107,7 @@ pub async fn update_todo(
     )
     .fetch_one(&state.db)
     .await
-    {
-        Ok(todo) => HttpResponse::Ok().json(todo),
-        Err(_) => HttpResponse::NotFound().json("Todo not found"),
-    }
+    .map_err(|e| error::ErrorBadRequest(e.to_string()))?;
+
+    Ok(Json(todo))
 }
