@@ -20,7 +20,7 @@ pub async fn fetch_todos(state: Data<AppState>) -> Result<Json<Vec<Todo>>, Error
     Ok(Json(todos))
 }
 
-#[get("/{id}")]
+#[get("")]
 pub async fn fetch_todo(state: Data<AppState>, path: Path<i32>) -> Result<Json<Todo>, Error> {
     let id = path.into_inner();
 
@@ -45,7 +45,7 @@ pub async fn create_todo(
     Ok(HttpResponse::Created().json(todo))
 }
 
-#[delete("/{id}")]
+#[delete("")]
 pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> Result<HttpResponse, Error> {
     let id = path.into_inner();
 
@@ -57,7 +57,7 @@ pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> Result<HttpR
     Ok(HttpResponse::NoContent().finish())
 }
 
-#[patch("/{id}")]
+#[patch("")]
 pub async fn update_todo(
     state: Data<AppState>,
     path: Path<i32>,

@@ -49,11 +49,14 @@ async fn main() -> std::io::Result<()> {
                 web::scope("/api").service(
                     web::scope("/v1").service(
                         web::scope("/todos")
+                            .service(
+                                web::scope("/{id}")
+                                    .service(fetch_todo)
+                                    .service(update_todo)
+                                    .service(delete_todo),
+                            )
                             .service(create_todo)
-                            .service(fetch_todo)
-                            .service(fetch_todos)
-                            .service(update_todo)
-                            .service(delete_todo),
+                            .service(fetch_todos),
                     ),
                 ),
             )
