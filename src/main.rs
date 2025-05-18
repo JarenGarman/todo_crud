@@ -5,7 +5,7 @@ use actix_web::{
 };
 use dotenvy::dotenv;
 use env_logger::Env;
-use sqlx::{PgPool, postgres::PgPoolOptions};
+use sqlx::PgPool;
 use std::env;
 
 mod models;
@@ -24,21 +24,14 @@ async fn main() -> std::io::Result<()> {
 
     let db_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
     let server_addr = env::var("SERVER_ADDR").expect("SERVER_ADDR must be set");
-    let pool = PgPoolOptions::new()
-        .max_connections(
-            env::var("PG__POOL_MAX_SIZE")
-                .unwrap_or(String::from("5"))
-                .parse()
-                .expect("PG__POOL_MAX_SIZE must be valid integer"),
-        )
-        .connect(&db_url)
+    let pool = PgPool::connect(&db_url)
         .await
-        .expect("Error building database connection pool");
+        .expect("Failed to build database connection pool");
 
     sqlx::migrate!()
         .run(&pool)
         .await
-        .expect("Error running migrations");
+        .expect("Failed to run migrations");
 
     HttpServer::new(move || {
         App::new()

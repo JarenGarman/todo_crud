@@ -3,6 +3,6 @@ use sqlx::FromRow;
 
 #[derive(Deserialize, Serialize, FromRow)]
 pub struct Todo {
-    pub id: i32,
+    pub id: i64,
     pub note: String,
 }

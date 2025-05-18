@@ -21,7 +21,7 @@ pub async fn fetch_todos(state: Data<AppState>) -> Result<Json<Vec<Todo>>, Error
 }
 
 #[get("")]
-pub async fn fetch_todo(state: Data<AppState>, path: Path<i32>) -> Result<Json<Todo>, Error> {
+pub async fn fetch_todo(state: Data<AppState>, path: Path<i64>) -> Result<Json<Todo>, Error> {
     let id = path.into_inner();
 
     let todo = sqlx::query_file_as!(Todo, "sql/todos/show.sql", id)
@@ -46,7 +46,7 @@ pub async fn create_todo(
 }
 
 #[delete("")]
-pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> Result<HttpResponse, Error> {
+pub async fn delete_todo(state: Data<AppState>, path: Path<i64>) -> Result<HttpResponse, Error> {
     let id = path.into_inner();
 
     sqlx::query_file!("sql/todos/delete.sql", id)
@@ -60,7 +60,7 @@ pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> Result<HttpR
 #[patch("")]
 pub async fn update_todo(
     state: Data<AppState>,
-    path: Path<i32>,
+    path: Path<i64>,
     body: Json<CreateTodoBody>,
 ) -> Result<Json<Todo>, Error> {
     let id = path.into_inner();
