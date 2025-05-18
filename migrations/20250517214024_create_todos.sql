@@ -1,10 +1,10 @@
 DROP TABLE IF EXISTS todos;
 
 CREATE TABLE todos (
-  id serial PRIMARY KEY,
+  id BIGSERIAL PRIMARY KEY,
   note TEXT NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT clock_timestamp(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT clock_timestamp()
+  created_at TIMESTAMPTZ DEFAULT clock_timestamp(),
+  updated_at TIMESTAMPTZ DEFAULT clock_timestamp()
 );
 
 CREATE OR REPLACE FUNCTION update_modified_column()
