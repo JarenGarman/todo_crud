@@ -480,20 +480,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0a5c400df2834b80a4c3327b3aad3a4c4cd4de0629063962b03235697506a28"
 
 [[package]]
-name = "crud"
-version = "0.1.0"
-dependencies = [
- "actix-web",
- "dotenvy",
- "env_logger",
- "serde",
- "sqlx",
- "utoipa",
- "utoipa-actix-web",
- "utoipa-redoc",
-]
-
-[[package]]
 name = "crypto-common"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2035,6 +2021,20 @@ name = "tinyvec_macros"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
+
+[[package]]
+name = "todo_crud"
+version = "0.1.0"
+dependencies = [
+ "actix-web",
+ "dotenvy",
+ "env_logger",
+ "serde",
+ "sqlx",
+ "utoipa",
+ "utoipa-actix-web",
+ "utoipa-redoc",
+]
 
 [[package]]
 name = "tokio"
