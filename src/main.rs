@@ -1,20 +1,22 @@
-use actix_web::{
-    App, HttpServer,
-    middleware::Logger,
-    web::{self, Data},
-};
+use actix_web::{App, HttpServer, middleware::Logger, web::Data};
 use dotenvy::dotenv;
 use env_logger::Env;
 use sqlx::PgPool;
 use std::env;
+use utoipa::OpenApi;
+use utoipa_actix_web::{AppExt, scope};
+use utoipa_redoc::{Redoc, Servable};
 
 mod models;
 mod services;
-use services::{create_todo, delete_todo, fetch_todo, fetch_todos, update_todo};
 
 pub struct AppState {
     db: PgPool,
 }
+
+#[derive(OpenApi)]
+#[openapi(tags((name = "todo", description = "Todo management endpoints.")))]
+struct ApiDoc;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
@@ -35,24 +37,16 @@ async fn main() -> std::io::Result<()> {
 
     HttpServer::new(move || {
         App::new()
-            .wrap(Logger::default())
-            .wrap(Logger::new("%a %{User-Agent}i"))
-            .app_data(Data::new(AppState { db: pool.clone() }))
+            .into_utoipa_app()
+            .openapi(ApiDoc::openapi())
+            .map(|app| app.wrap(Logger::default()))
             .service(
-                web::scope("/api").service(
-                    web::scope("/v1").service(
-                        web::scope("/todos")
-                            .service(
-                                web::scope("/{id}")
-                                    .service(fetch_todo)
-                                    .service(update_todo)
-                                    .service(delete_todo),
-                            )
-                            .service(create_todo)
-                            .service(fetch_todos),
-                    ),
-                ),
+                scope("/api/v1/todos").configure(services::configure(Data::new(AppState {
+                    db: pool.clone(),
+                }))),
             )
+            .openapi_service(|api| Redoc::with_url("/api/docs", api))
+            .into_app()
     })
     .bind(&server_addr)?
     .run()
