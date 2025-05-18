@@ -10,7 +10,7 @@ struct CreateTodoBody {
     note: String,
 }
 
-#[get("/todos")]
+#[get("")]
 pub async fn fetch_todos(state: Data<AppState>) -> Result<Json<Vec<Todo>>, Error> {
     let todos = sqlx::query_file_as!(Todo, "sql/todos/index.sql")
         .fetch_all(&state.db)
@@ -20,7 +20,7 @@ pub async fn fetch_todos(state: Data<AppState>) -> Result<Json<Vec<Todo>>, Error
     Ok(Json(todos))
 }
 
-#[get("/todos/{id}")]
+#[get("/{id}")]
 pub async fn fetch_todo(state: Data<AppState>, path: Path<i32>) -> Result<Json<Todo>, Error> {
     let id = path.into_inner();
 
@@ -32,20 +32,20 @@ pub async fn fetch_todo(state: Data<AppState>, path: Path<i32>) -> Result<Json<T
     Ok(Json(todo))
 }
 
-#[post("/todos")]
+#[post("")]
 pub async fn create_todo(
     state: Data<AppState>,
     body: Json<CreateTodoBody>,
-) -> Result<Json<Todo>, Error> {
+) -> Result<HttpResponse, Error> {
     let todo = sqlx::query_file_as!(Todo, "sql/todos/create.sql", body.note.to_string())
         .fetch_one(&state.db)
         .await
         .map_err(|e| error::ErrorBadRequest(e.to_string()))?;
 
-    Ok(Json(todo))
+    Ok(HttpResponse::Created().json(todo))
 }
 
-#[delete("/todos/{id}")]
+#[delete("/{id}")]
 pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> Result<HttpResponse, Error> {
     let id = path.into_inner();
 
@@ -57,7 +57,7 @@ pub async fn delete_todo(state: Data<AppState>, path: Path<i32>) -> Result<HttpR
     Ok(HttpResponse::NoContent().finish())
 }
 
-#[patch("/todos/{id}")]
+#[patch("/{id}")]
 pub async fn update_todo(
     state: Data<AppState>,
     path: Path<i32>,

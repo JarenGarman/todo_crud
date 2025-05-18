@@ -46,12 +46,16 @@ async fn main() -> std::io::Result<()> {
             .wrap(Logger::new("%a %{User-Agent}i"))
             .app_data(Data::new(AppState { db: pool.clone() }))
             .service(
-                web::scope("/api/v1")
-                    .service(create_todo)
-                    .service(fetch_todo)
-                    .service(fetch_todos)
-                    .service(update_todo)
-                    .service(delete_todo),
+                web::scope("/api").service(
+                    web::scope("/v1").service(
+                        web::scope("/todos")
+                            .service(create_todo)
+                            .service(fetch_todo)
+                            .service(fetch_todos)
+                            .service(update_todo)
+                            .service(delete_todo),
+                    ),
+                ),
             )
     })
     .bind(&server_addr)?
