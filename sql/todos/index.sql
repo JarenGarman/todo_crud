@@ -1,0 +1,3 @@
+SELECT id, note
+FROM todos
+LIMIT 1000
