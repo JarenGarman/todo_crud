@@ -3,14 +3,14 @@ DROP TABLE IF EXISTS todos;
 CREATE TABLE todos (
   id BIGSERIAL PRIMARY KEY,
   note TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT clock_timestamp(),
-  updated_at TIMESTAMPTZ DEFAULT clock_timestamp()
+  created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE OR REPLACE FUNCTION update_modified_column()
 RETURNS TRIGGER AS $$
 BEGIN
-NEW.updated_at = clock_timestamp();
+NEW.updated_at = CURRENT_TIMESTAMP;
 RETURN NEW;
 END;
 $$ language 'plpgsql';
